@@ -1,0 +1,245 @@
+<% layout("/layouts/boilerplate") %>
+
+<style>
+  #filters {
+    /* margin-top: 1rem; */
+    display: flex;
+    flex-wrap: nowwrap;
+    align-items: center;
+  }
+
+  .filter {
+    text-align: center;
+    margin-right: 2rem;
+    margin-top: 2rem;
+    opacity: 0.7;
+  }
+
+  .filter:hover {
+    opacity: 1;
+    cursor: pointer;
+  }
+
+  .filter p {
+    font-size: 0.8rem;
+  }
+
+  .tax-info {
+        display: none;
+  }
+
+  .tax-toggle {
+    border: 1px solid black;
+    border-radius: 1px;
+    height: 3.25rem;
+    padding: 1rem;
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+  }
+
+  .filter.active {
+    opacity: 1;
+    background-color: #f8f9fa;
+    border-radius: 10px;
+    transform: scale(1.05);
+}
+</style>
+
+<body>
+  <!-- <h3>All Listings</h3> -->
+
+  <div id="filters">
+    <div class="filter">
+      <div><i class="fa-solid fa-fire"></i></div>
+      <p>Trending</p>
+    </div>
+    <div class="filter">
+      <div><i class="fa-solid fa-bed"></i></div>
+      <p>Room</p>
+    </div>
+    <div class="filter">
+      <div><i class="fa-solid fa-mountain-city"></i></div>
+      <p>Iconic cities</p>
+    </div>
+    <div class="filter">
+      <div><i class="fa-solid fa-mountain"></i></div>
+      <p>Mountains</p>
+    </div>
+    <div class="filter">
+      <div><i class="fa-solid fa-chess-rook"></i></div>
+      <p>Castles</p>
+    </div>
+    <div class="filter">
+      <div><i class="fa-solid fa-person-swimming"></i></div>
+      <p>Amazing Pools</p>
+    </div>
+    <div class="filter">
+      <div><i class="fa-solid fa-campground"></i></div>
+      <p>Camping</p>
+    </div>
+    <div class="filter">
+      <div><i class="fa-solid fa-cow"></i></div>
+      <p>Farms</p>
+    </div>
+    <div class="filter">
+      <div><i class="fa-solid fa-snowflake"></i></div>
+      <p>Arctic</p>
+    </div>
+    <div class="filter">
+      <div><i class="fa-solid fa-igloo"></i></div>
+      <p>dome</p>
+    </div>
+    <div class="filter">
+      <div><i class="fa-solid fa-ship"></i></div>
+      <p>Boats</p>
+    </div>
+
+    <div class="tax-toggle">
+      <div class="form-check-reverse form-switch">
+  <input class="form-check-input" type="checkbox" role="switch" id="switchCheckDefault">
+  <label class="form-check-label" for="switchCheckDefault">Display total after taxes</label>
+</div>
+    </div>
+
+  </div>
+
+  <div class="row row-cols-lg-3 row-cols-md-2 row-cols-sm-1 mt-3">
+
+     <% for(let listing of allListing) { %>
+      <a href="/listings/<%= listing._id %>" class="listing-link">
+    <div class="card col listing-card" style="width: 20rem; height: 20rem; margin-bottom: 1rem;">
+      
+      <% if(listing.image && listing.image.url) { %>
+        <img src="<%= listing.image.url %>" class="card-img-top" alt="listing_image" style="height:180px; object-fit:cover;">
+      <% } else { %>
+        <div style="width: 100%; height: 180px; background-color: #ccc; display:flex; align-items:center; justify-content:center;">
+          <p>No Image Available</p>
+        </div>
+      <% } %>
+
+     <div class="card-img-overlay"></div>
+      <div class="card-body">
+        <p class="card-text">
+          <b><%= listing.title %></b><br>
+         &#8377; <%= listing.price ? listing.price.toLocaleString("en-IN") : "N/A" %> / night
+         <i class="tax-info"> &nbsp; &nbsp;+18% GST</i>
+        </p>
+      </div>
+    </div>
+   
+  <% } %>
+   </a>
+  </div>
+
+ 
+<script>
+   let taxSwitch = document.getElementById("switchCheckDefault");
+   taxSwitch.addEventListener("click", () => {
+   let taxInfo = document.getElementsByClassName("tax-info");
+    for(info of taxInfo) {
+      if(info.style.display != "inline") {
+          info.style.display = "inline";
+      } else {
+        info.style.display = "none";
+      }
+      
+    }
+   });
+
+
+   // Filter functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const filters = document.querySelectorAll('.filter');
+    const listingCards = document.querySelectorAll('.listing-card');
+    
+    filters.forEach(filter => {
+        filter.addEventListener('click', function() {
+            // Remove active class from all filters
+            filters.forEach(f => f.classList.remove('active'));
+            
+            // Add active class to clicked filter
+            this.classList.add('active');
+            
+            // Get filter type from the <p> text
+            const filterType = this.querySelector('p').textContent.toLowerCase();
+            
+            // Show all cards first
+            listingCards.forEach(card => {
+                card.style.display = 'block';
+            });
+            
+            // If not "trending", filter the cards
+            if (filterType !== 'trending') {
+                listingCards.forEach(card => {
+                    const listingLink = card.querySelector('a') || card.closest('a');
+                    const title = card.querySelector('b').textContent.toLowerCase();
+                    const shouldShow = checkIfListingMatches(title, filterType);
+                    
+                    if (!shouldShow) {
+                        card.style.display = 'none';
+                    }
+                });
+            }
+        });
+    });
+    
+    // Function to check if listing matches filter
+    function checkIfListingMatches(title, filterType) {
+        const filterKeywords = {
+            'room': ['room', 'bedroom', 'suite', 'apartment'],
+            'iconic cities': ['mumbai', 'delhi', 'bangalore', 'kolkata', 'chennai', 'hyderabad', 'city', 'urban'],
+            'mountains': ['mountain', 'hill', 'peak', 'valley', 'himalaya', 'goa', 'manali', 'shimla'],
+            'castles': ['castle', 'palace', 'fort', 'haveli', 'rajasthan', 'jaipur', 'udaipur'],
+            'amazing pools': ['pool', 'swimming', 'water', 'resort', 'villa'],
+            'camping': ['camp', 'tent', 'adventure', 'forest', 'jungle', 'nature'],
+            'farms': ['farm', 'agriculture', 'rural', 'village', 'organic'],
+            'arctic': ['snow', 'cold', 'winter', 'ice', 'kashmir', 'ladakh'],
+            'dome': ['dome', 'unique', 'special', 'round'],
+            'boats': ['boat', 'houseboat', 'cruise', 'water', 'lake', 'river', 'kerala']
+        };
+        
+        const keywords = filterKeywords[filterType] || [];
+        return keywords.some(keyword => title.includes(keyword));
+    }
+});
+
+// Simple search functionality
+document.querySelector('.btn').addEventListener('click', function(e) {
+    e.preventDefault();
+    
+    const searchTerm = document.querySelector('input[placeholder="Search destinations"]').value.toLowerCase();
+    const cards = document.querySelectorAll('.listing-card');
+    
+    cards.forEach(card => {
+        const title = card.querySelector('b').textContent.toLowerCase();
+        
+        if (title.includes(searchTerm) || searchTerm === '') {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+
+document.querySelector('.btn').addEventListener('click', function(e) {
+    e.preventDefault();
+    
+    const searchTerm = document.querySelector('input[placeholder="Search destinations"]').value.toLowerCase();
+    const cards = document.querySelectorAll('.listing-card');
+    
+    cards.forEach(card => {
+        const title = card.querySelector('b').textContent.toLowerCase();
+        
+        if (title.includes(searchTerm) || searchTerm === '') {
+            card.style.display = 'block';
+            card.style.order = '0'; // Keep original order
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+
+
+</script>
+</body>
