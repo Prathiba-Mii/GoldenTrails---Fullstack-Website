@@ -117,6 +117,7 @@ app.use((err, req, res, next) => {
   res.status(statusCode).render("error", { statusCode,message });
 });
 
-app.listen(1111, () => {
-  console.log("server is listening port 1111");
+const port = process.env.PORT || 1111;
+app.listen(port, () => {
+  console.log(`server is listening on port ${port}`);
 });
